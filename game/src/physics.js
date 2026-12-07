@@ -37,6 +37,8 @@ export function movePlayerDirect(p, ix, iy, speed, dt, sprint) {
 
 // Ball step: friction, height (z) gravity, wall bounces, goal-mouth openings.
 export function stepBall(ball, dt) {
+  if (ball.kickLockT > 0) ball.kickLockT -= dt;
+  if (ball.parryCd > 0) ball.parryCd -= dt;
   ball.x += ball.vx * dt;
   ball.y += ball.vy * dt;
   ball.z += ball.vz * dt;
@@ -72,26 +74,32 @@ export function checkGoal(ball) {
 }
 
 // Kick the ball from a player toward a target with speed and optional lift (z).
-export function kickBall(ball, fromX, fromY, tx, ty, power, lift, err) {
+// The kicker cannot re-trap their own kick for a short grace window (kickLockT):
+// without it the ball is caught again on the very next frame and no pass or
+// shot ever leaves the kicker's feet.
+export function kickBall(ball, fromX, fromY, tx, ty, power, lift, err, kicker) {
   const a = angleTo(fromX, fromY, tx, ty) + (err || 0);
   const sp = power;
   ball.vx = Math.cos(a) * sp;
   ball.vy = Math.sin(a) * sp;
   ball.vz = lift || 0;
   ball.owner = null;
+  if (kicker) ball.lastTouch = kicker;
+  ball.lastKicker = kicker || null;
+  ball.kickLockT = 0.4;
 }
 
 // Pass: lead the receiver a little along their movement.
-export function passBall(ball, from, target, power) {
+export function passBall(ball, from, target, power, kicker) {
   const leadX = target.x + (target.vx || 0) * 0.12;
   const leadY = target.y + (target.vy || 0) * 0.12;
-  kickBall(ball, from.x, from.y, leadX, leadY, power, 0, 0);
+  kickBall(ball, from.x, from.y, leadX, leadY, power, 0, 0, kicker);
 }
 
 // Shoot at the opponent goal: aim at a corner with error, ball rises.
-export function shootBall(ball, from, goalX, power, err) {
+export function shootBall(ball, from, goalX, power, err, kicker) {
   const corner = GOAL_Y + (Math.random() < 0.5 ? -1 : 1) * (GOAL.half - 12);
-  kickBall(ball, from.x, from.y, goalX, corner + (err ? (Math.random() - 0.5) * err : 0), power, 160 + power * 0.25, 0);
+  kickBall(ball, from.x, from.y, goalX, corner + (err ? (Math.random() - 0.5) * err : 0), power, 140 + power * 0.18, 0, kicker);
 }
 
 // Nearest player of a squad to a point.
@@ -105,12 +113,16 @@ export function nearestPlayer(squad, x, y) {
 }
 
 // Ball control: if the ball is low and close to a player, it sticks to them (dribble).
-// Owner is { side: 'home' | 'away', index } or null.
+// Owner is { side: 'home' | 'away', index } or null. The kicker cannot re-trap
+// their own kick while the grace window runs; goalkeepers reach a little further.
 export function tryControl(ball, player, teamSide, index) {
   if (ball.z > 14) return false;
   if (ball.owner) return false;
-  if (dist(player.x, player.y, ball.x, ball.y) < PLAYER_R + BALL_R + 4) {
+  if (ball.kickLockT > 0 && ball.lastKicker && ball.lastKicker.side === teamSide && ball.lastKicker.index === index) return false;
+  const reach = PLAYER_R + BALL_R + (player.role === 'GK' ? 10 : 4);
+  if (dist(player.x, player.y, ball.x, ball.y) < reach) {
     ball.owner = { side: teamSide, index };
+    ball.lastTouch = { side: teamSide, index };
     ball.vx = 0; ball.vy = 0; ball.vz = 0;
     return true;
   }

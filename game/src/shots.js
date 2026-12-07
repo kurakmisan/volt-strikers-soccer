@@ -2,7 +2,7 @@
 // Each pose sets a fixed, repeatable game state so the screenshots are real renders
 // of the game's own code, identical every time they are taken. No randomness here.
 import { PITCH, GOAL_Y } from './config.js';
-import { makeLeague, applyResult } from './league.js';
+import { makeLeague } from './league.js';
 
 function place(state, side, idx, x, y) {
   const p = state[side][idx];

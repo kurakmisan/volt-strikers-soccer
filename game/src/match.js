@@ -1,7 +1,7 @@
 // VOLT STRIKERS — match engine: kickoff, the live update loop, goals, the clock,
 // full-time, the penalty shootout, stats and medals.
-import { PITCH, GOAL, GOAL_Y, MATCH_SECONDS, PENALTY_KICKS, TEAMS, MEDALS } from './config.js';
-import { placeSquad, clockText, matchMinute, unlockMedal } from './state.js';
+import { PITCH, GOAL, GOAL_Y, MATCH_SECONDS, PENALTY_KICKS } from './config.js';
+import { placeSquad, matchMinute } from './state.js';
 import { stepBall, checkGoal, kickBall, passBall, shootBall, nearestPlayer, tryControl, dribbleBall, separatePlayers, clamp, dist, movePlayerDirect } from './physics.js';
 import { updateTeammateAI, updateOpponentAI, tryTackles, penaltyKeeperDive } from './ai.js';
 import { applyResult, simulateLeagueRound, sortedTable, advanceCup } from './league.js';
@@ -42,6 +42,7 @@ export function doPass(state) {
   const b = state.ball;
   if (!b.owner || b.owner.side !== 'home') return false;
   const me = state.home[b.owner.index];
+  const kicker = { side: 'home', index: b.owner.index };
   // Best teammate: most forward, in the direction the player faces (or toward mouse).
   const mates = state.home.map((p, i) => ({ p, i })).filter(({ p }) => p !== me && p.role !== 'GK');
   let best = null, bestScore = -Infinity;
@@ -52,7 +53,7 @@ export function doPass(state) {
     if (score > bestScore) { bestScore = score; best = p; }
   }
   if (!best) return false;
-  passBall(b, me, best, 430);
+  passBall(b, me, best, 430, kicker);
   state.stats.passesHome++;
   state.events.unshift(`${me.name} passes to ${best.name}`);
   return true;
@@ -64,7 +65,7 @@ export function doShoot(state, power) {
   const me = state.home[b.owner.index];
   const goalX = PITCH.x + PITCH.w;
   const dGoal = dist(me.x, me.y, goalX, GOAL_Y);
-  shootBall(b, me, goalX, 380 + power * 320, 26 - power * 10);
+  shootBall(b, me, goalX, 380 + power * 320, 26 - power * 10, { side: 'home', index: b.owner.index });
   state.stats.shotsHome++;
   state.events.unshift(`${me.name} shoots! (${Math.round(dGoal)}m)`);
   return true;
@@ -76,9 +77,17 @@ export function ownerPlayer(state) {
   return o.side === 'home' ? state.home[o.index] : state.away[o.index];
 }
 
+// The player who last touched the ball (a shot's scorer: the ball is loose when
+// it crosses the line, so the owner is null at goal time).
+export function lastTouchPlayer(state) {
+  const o = state.ball.lastTouch;
+  if (!o) return null;
+  return o.side === 'home' ? state.home[o.index] : state.away[o.index];
+}
+
 // --- Goal handling ---
 function onGoal(state, side) {
-  const scorer = ownerPlayer(state);
+  const scorer = ownerPlayer(state) || lastTouchPlayer(state);
   const minute = matchMinute(state);
   const longRange = scorer ? dist(scorer.x, scorer.y, side === 'home' ? PITCH.x + PITCH.w : PITCH.x, GOAL_Y) > 300 : false;
   if (side === 'home') state.scoreHome++; else state.scoreAway++;
@@ -279,7 +288,10 @@ export function updateMatch(state, dt, input) {
     if (owner) dribbleBall(b, owner);
   }
 
-  // Possession clock.
+  // Possession clock + hold time (tackles need the carrier to have held it a moment).
+  const ownerKey = b.owner ? `${b.owner.side}:${b.owner.index}` : '';
+  if (ownerKey !== state._ownerKey) { state._ownerKey = ownerKey; state.ballHoldT = 0; }
+  if (b.owner) state.ballHoldT += sdt;
   if (b.owner && b.owner.side === 'home') state.stats.possHome += sdt;
   else if (b.owner && b.owner.side === 'away') state.stats.possAway += sdt;
 
@@ -330,5 +342,3 @@ export function updatePenalty(state, dt) {
     if (s.aiPending <= 0) { s.aiPending = 0; aiPenaltyKick(state); }
   }
 }
-
-export { clockText };

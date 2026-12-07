@@ -82,7 +82,7 @@ export function newMatchState(opts) {
     difficulty: DIFFICULTIES[opts.difficultyIdx ?? 1],
     homeTeam: teamById(TEAMS[homeIdx].id),
     awayTeam: teamById(TEAMS[awayIdx].id),
-    ball: { x: PITCH.x + PITCH.w / 2, y: GOAL_Y, z: 0, vx: 0, vy: 0, vz: 0, lastTouch: null, owner: null },
+    ball: { x: PITCH.x + PITCH.w / 2, y: GOAL_Y, z: 0, vx: 0, vy: 0, vz: 0, lastTouch: null, owner: null, lastKicker: null, kickLockT: 0 },
     scoreHome: 0, scoreAway: 0,
     clock: 0,                  // real seconds elapsed in the match
     half: 1,
@@ -93,6 +93,7 @@ export function newMatchState(opts) {
     slowmo: 0,
     shake: 0,
     crowd: 0.4,                // crowd excitement 0..1
+    ballHoldT: 0,             // seconds the current owner has held the ball
     controlled: 4,             // index of the controlled home player
     charge: 0,                 // shot charge 0..1 while Space held
     charging: false,

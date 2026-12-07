@@ -2,8 +2,8 @@
 // handling, season flow, medals and records. No network, no external files.
 import { W, H, TEAMS, STADIUMS, DIFFICULTIES } from './config.js';
 import { newMatchState, loadMeta, saveMeta, unlockMedal, medalList } from './state.js';
-import { startMatch, startKickoff, startShootout, takePenalty, updateMatch, updatePenalty, doPass, finishMatch } from './match.js';
-import { makeLeague, makeCup, leagueUserFixture, cupUserPair, sortedTable, cupStageName } from './league.js';
+import { startMatch, startKickoff, startShootout, takePenalty, updateMatch, updatePenalty, doPass } from './match.js';
+import { makeLeague, makeCup, leagueUserFixture, cupUserPair, sortedTable } from './league.js';
 import { drawSky, drawCrowd, drawPitch, drawPlayers, drawBall, drawParticles, drawGoalBanner, drawChargeMeter } from './render.js';
 import { drawTopBar, drawBottomBar, drawStatsPanels, drawTitle, drawPause, drawFullTime, drawPenaltyScreen, drawTableScreen, drawCupScreen, drawToast, titleLayout, fulltimeButtons, tableButtons } from './hud.js';
 import { createInput, keyDown, keyUp, mouseMove, mouseClick } from './input.js';

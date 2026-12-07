@@ -1,8 +1,7 @@
 // VOLT STRIKERS — canvas painting: sky, crowd, striped pitch with marked areas,
 // goals with nets, players with readable kits and numbers, the ball with a motion
 // trail and shadow, confetti, screen shake and the GOAL! banner.
-import { W, H, PITCH, GOAL, GOAL_Y, TEAMS } from './config.js';
-import { clockText } from './state.js';
+import { W, H, PITCH, GOAL, GOAL_Y } from './config.js';
 
 export function drawSky(ctx, stadium) {
   const g = ctx.createLinearGradient(0, 0, 0, 62);

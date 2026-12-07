@@ -1,7 +1,7 @@
 // VOLT STRIKERS — HUD and screens: the broadcast scoreboard, bottom bar, stats
 // panels, title/team-select screen, pause, full-time, penalty shootout, league
 // table and cup bracket. All text is English.
-import { W, H, TEAMS, STADIUMS, DIFFICULTIES, MEDALS } from './config.js';
+import { W, H, TEAMS, STADIUMS, DIFFICULTIES } from './config.js';
 import { clockText, medalList } from './state.js';
 import { sortedTable, cupStageName } from './league.js';
 
