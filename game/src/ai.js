@@ -188,7 +188,7 @@ export function tryTackles(state, dt) {
         const chance = state.difficulty.press * 0.9 * dt;
         if (Math.random() < chance) {
           ball.owner = { side: 'away', index: i };
-          state.stats.tackles++;
+          state.stats.tacklesAway++;
           state.events.unshift(`${def.name} wins the ball!`);
           const n = nearestPlayer(state.home, ball.x, ball.y);
           state.controlled = n.index;

@@ -52,6 +52,9 @@ function applyMatchToMeta() {
     meta.bestCup = state.cup.champion === state.cup.userTeamIdx ? 'Winners' : 'Final';
     if (state.cup.champion === state.cup.userTeamIdx && unlockMedal(meta, 'cup-winner')) newly.push('Cup Winner');
   }
+  // Medals earned in THIS match only (drawFullTime shows this list, never the
+  // career list, so the panel cannot contradict the scoreline).
+  state.newMedals = newly;
   const best = state.home.reduce((b, p) => (p.goals > b.goals ? p : b), { goals: 0, name: '' });
   if (best.goals > meta.topScorerGoals) { meta.topScorer = best.name; meta.topScorerGoals = best.goals; }
   saveMeta(meta);

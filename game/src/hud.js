@@ -111,7 +111,7 @@ export function drawStatsPanels(ctx, state) {
   const rows = [
     ['Shots', s.shotsHome, s.shotsAway],
     ['Passes', s.passesHome, s.passesAway],
-    ['Tackles', s.tackles, '—'],
+    ['Tackles', s.tackles, s.tacklesAway ?? '—'],
     ['Possession', possH + '%', (100 - possH) + '%'],
   ];
   rows.forEach(([label, a, b], i) => {
@@ -297,7 +297,7 @@ export function drawFullTime(ctx, state, meta) {
   const statRows = [
     ['Shots', s.shotsHome, s.shotsAway],
     ['Passes', s.passesHome, s.passesAway],
-    ['Tackles won', s.tackles, '—'],
+    ['Tackles won', s.tackles, s.tacklesAway ?? '—'],
     ['Possession', possH + '%', (100 - possH) + '%'],
   ];
   statRows.forEach(([label, a, b], i) => {
@@ -307,16 +307,20 @@ export function drawFullTime(ctx, state, meta) {
     ctx.fillText(String(b), 850, 206 + i * 24);
     ctx.textAlign = 'left';
   });
-  // Medals earned this match.
+  // Medals earned in THIS match (set by applyMatchToMeta; staged poses set
+  // state.newMedals directly). Career medals would contradict the match
+  // scoreline, so they are never shown here.
+  const matchMedals = state.newMedals;
+  const careerMedals = medalList(meta).filter((m) => m.unlocked);
   panel(ctx, 890, 158, 300, 200, 0.8);
   ctx.fillStyle = '#ffd21f';
   ctx.font = 'bold 14px system-ui, sans-serif';
-  ctx.fillText('MEDALS  ' + medalList(meta).filter((m) => m.unlocked).length + '/9', 906, 180);
+  ctx.fillText(matchMedals ? 'MEDALS THIS MATCH  ' + matchMedals.length : 'MEDALS  ' + careerMedals.length + '/9', 906, 180);
   ctx.fillStyle = '#ffffff';
   ctx.font = '13px system-ui, sans-serif';
-  const unlocked = medalList(meta).filter((m) => m.unlocked);
-  if (unlocked.length === 0) ctx.fillText('No medals yet.', 906, 206);
-  unlocked.slice(0, 7).forEach((m, i) => ctx.fillText('★ ' + m.name, 906, 206 + i * 22));
+  const shown = matchMedals ?? careerMedals.map((m) => m.name);
+  if (shown.length === 0) ctx.fillText(matchMedals ? 'No medals this match.' : 'No medals yet.', 906, 206);
+  shown.slice(0, 7).forEach((name, i) => ctx.fillText('★ ' + name, 906, 206 + i * 22));
   // League position line.
   if (state.mode === 'league' && state.league) {
     const pos = sortedTable(state.league.table).findIndex((t) => t.idx === state.league.userTeamIdx) + 1;
@@ -430,7 +434,7 @@ export function drawTableScreen(ctx, state) {
   }
   ctx.textAlign = 'left';
   rows.forEach((t, i) => {
-    const y = 108 + i * 26;
+    const y = 102 + i * 25;
     const you = t.idx === league.userTeamIdx;
     if (you) { ctx.fillStyle = 'rgba(255,210,31,0.18)'; ctx.fillRect(x0 - 16, y - 18, 800, 24); }
     ctx.fillStyle = you ? '#ffd21f' : '#ffffff';
@@ -482,8 +486,8 @@ export function drawCupScreen(ctx, state) {
       ctx.fillStyle = '#ffffff';
       ctx.font = 'bold 14px system-ui, sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText(TEAMS[r.home].short + (r.home === cup.userTeamIdx ? ' ★' : ''), x + 12, y + 18);
-      ctx.fillText(TEAMS[r.away].short + (r.away === cup.userTeamIdx ? ' ★' : ''), x + 12, y + 42);
+      ctx.fillText(TEAMS[r.home].short + (r.home === cup.userTeamIdx ? ' ★' : '') + (r.pens === r.home ? ' (PENS)' : ''), x + 12, y + 18);
+      ctx.fillText(TEAMS[r.away].short + (r.away === cup.userTeamIdx ? ' ★' : '') + (r.pens === r.away ? ' (PENS)' : ''), x + 12, y + 42);
       ctx.textAlign = 'right';
       ctx.fillText(r.hg === null ? '–' : String(r.hg), x + 248, y + 18);
       ctx.fillText(r.ag === null ? '–' : String(r.ag), x + 248, y + 42);

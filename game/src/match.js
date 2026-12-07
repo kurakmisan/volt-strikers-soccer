@@ -28,7 +28,7 @@ export function startMatch(state) {
   state.screen = 'play';
   state.scoreHome = 0; state.scoreAway = 0;
   state.clock = 0; state.half = 1;
-  state.stats = { shotsHome: 0, shotsAway: 0, passesHome: 0, passesAway: 0, tackles: 0, saves: 0, possHome: 0, possAway: 0 };
+  state.stats = { shotsHome: 0, shotsAway: 0, passesHome: 0, passesAway: 0, tackles: 0, tacklesAway: 0, saves: 0, possHome: 0, possAway: 0 };
   state.scorers = []; state.events = [];
   state.winner = null; state.shootout = null; state.trailedByTwo = false;
   state.particles = []; state.trails = [];
@@ -178,7 +178,8 @@ export function takePenalty(state, aimX, aimY) {
   const s = state.shootout;
   if (!s || s.over || s.result) return;
   const dive = penaltyKeeperDive(state.difficulty);
-  const keeperCovers = Math.abs(dive.side === 'left' ? 0.15 : dive.side === 'right' ? 0.85 : 0.5 - aimX) < 0.22 && dive.saves;
+  s.keeperDive = dive; // hud.js draws the keeper diving to this side during the kick
+  const keeperCovers = Math.abs((dive.side === 'left' ? 0.15 : dive.side === 'right' ? 0.85 : 0.5) - aimX) < 0.22 && dive.saves;
   const offTarget = aimX < 0.06 || aimX > 0.94 || aimY > 0.92;
   const scored = !keeperCovers && !offTarget;
   const kick = { scored, aimX, aimY, dive: dive.side, saved: keeperCovers, missed: offTarget };
@@ -192,6 +193,7 @@ export function advanceShootout(state) {
   const s = state.shootout;
   if (!s) return;
   s.result = null;
+  s.keeperDive = null; // keeper back to centre for the next kick
   const h = s.kicksHome.filter((k) => k.scored).length;
   const a = s.kicksAway.filter((k) => k.scored).length;
   const hTaken = s.kicksHome.length, aTaken = s.kicksAway.length;

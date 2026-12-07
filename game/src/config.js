@@ -29,7 +29,7 @@ export const TEAMS = [
 
 // ---- Stadiums: 4 original arenas. Visual theme only. ----
 export const STADIUMS = [
-  { id: 'volt-arena', name: 'Volt Arena',     night: true,  grassA: '#2f9e44', grassB: '#2b8a3e', crowd: ['#ffd21f', '#ffffff', '#111111'], sky: '#0b1026', desc: 'Night under floodlights' },
+  { id: 'volt-arena', name: 'Volt Arena',     night: true,  grassA: '#2f9e44', grassB: '#2b8a3e', crowd: ['#ffd21f', '#ffffff', '#111111'], sky: '#0b1026', desc: 'Night under lights' },
   { id: 'ember-park', name: 'Ember Park',     night: false, grassA: '#37b24d', grassB: '#2f9e44', crowd: ['#ff7a1a', '#ffffff', '#3b1d00'], sky: '#7ec8e3', desc: 'Sunday afternoon sun' },
   { id: 'iron-dome',  name: 'Iron Dome',      night: true,  grassA: '#2b8a3e', grassB: '#277a36', crowd: ['#8a8f98', '#c8102e', '#ffffff'], sky: '#101418', desc: 'Indoor steel cauldron' },
   { id: 'coral-coast',name: 'Coral Coast',    night: false, grassA: '#40c057', grassB: '#37b24d', crowd: ['#ff6b6b', '#0e4d64', '#ffffff'], sky: '#ffb703', desc: 'Sunset by the sea' },

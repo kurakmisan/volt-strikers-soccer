@@ -98,7 +98,7 @@ export function newMatchState(opts) {
     charge: 0,                 // shot charge 0..1 while Space held
     charging: false,
     passTarget: -1,
-    stats: { shotsHome: 0, shotsAway: 0, passesHome: 0, passesAway: 0, tackles: 0, saves: 0, possHome: 0, possAway: 0 },
+    stats: { shotsHome: 0, shotsAway: 0, passesHome: 0, passesAway: 0, tackles: 0, tacklesAway: 0, saves: 0, possHome: 0, possAway: 0 },
     scorers: [],               // {name, team, minute, longRange}
     events: [],                // text feed of match events
     message: '',
